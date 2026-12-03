@@ -1515,6 +1515,26 @@
   document.getElementById("btn-how-back").addEventListener("click", () => showScreen("menu"));
   document.getElementById("btn-levels-back").addEventListener("click", () => showScreen("menu"));
 
+  const btnResetSave = document.getElementById("btn-reset-save");
+  let resetConfirmTimer = null;
+  btnResetSave.addEventListener("click", () => {
+    if (btnResetSave.dataset.confirm === "1") {
+      clearTimeout(resetConfirmTimer);
+      btnResetSave.dataset.confirm = "0";
+      btnResetSave.textContent = "RESET PROGRESS";
+      saveData = { unlockedLevel: 0, bestScores: {}, bestStars: {}, muted: saveData.muted };
+      writeSave(saveData);
+      refreshLevelSelectUI();
+      return;
+    }
+    btnResetSave.dataset.confirm = "1";
+    btnResetSave.textContent = "CONFIRM RESET?";
+    resetConfirmTimer = setTimeout(() => {
+      btnResetSave.dataset.confirm = "0";
+      btnResetSave.textContent = "RESET PROGRESS";
+    }, 3000);
+  });
+
   document.getElementById("btn-mute").addEventListener("click", () => {
     saveData.muted = !saveData.muted;
     writeSave(saveData);
