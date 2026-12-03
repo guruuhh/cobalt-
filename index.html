@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>COBALT INTERFEROMETER</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Background ambient layer -->
+    <div class="bg-grid"></div>
+
+    <!-- MAIN MENU -->
+    <section id="screen-menu" class="screen active">
+      <div class="menu-card">
+        <div class="badge">PROJECT G1340 // DEEP-CRUST LAB</div>
+        <h1 class="game-title">COBALT<br /><span>INTERFEROMETER</span></h1>
+        <p class="subtitle">
+          Align cobalt-alloy wave-splitters, cancel destructive ripples, and guide stable energy through narrow mine channels.
+        </p>
+        <div class="menu-actions">
+          <button id="btn-play" class="btn btn-primary">PLAY</button>
+          <button id="btn-how" class="btn btn-secondary">HOW TO PLAY</button>
+        </div>
+        <div class="menu-footer">
+          <span>HTML5 Canvas</span>
+          <span>•</span>
+          <span>2D Wave Puzzle</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW TO PLAY MODAL / SCREEN -->
+    <section id="screen-how" class="screen">
+      <div class="panel-card">
+        <h2>HOW TO PLAY</h2>
+        <div class="how-grid">
+          <div class="how-item">
+            <div class="how-icon icon-source"></div>
+            <div>
+              <h3>1. Emit &amp; Redirect</h3>
+              <p>The <strong>Cobalt Source</strong> emits an electric-blue wave. Select a movable <strong>Splitter</strong> or <strong>Mirror</strong> and shift it to redirect beams.</p>
+            </div>
+          </div>
+          <div class="how-item">
+            <div class="how-icon icon-cancel"></div>
+            <div>
+              <h3>2. Cancel Destructive Ripples</h3>
+              <p>Guide a branch to meet an opposing <strong>Ripple Wave</strong> head-on with matching phase. Exact cancellations trigger a burst and <strong>refund +1 move</strong>.</p>
+            </div>
+          </div>
+          <div class="how-item">
+            <div class="how-icon icon-target"></div>
+            <div>
+              <h3>3. Reach the Target</h3>
+              <p>Once all destructive ripples are cancelled, route the stable wave through the <strong>narrow channel</strong> into the <strong>Target Core</strong> before moves run out.</p>
+            </div>
+          </div>
+          <div class="how-item">
+            <div class="how-icon icon-tremor"></div>
+            <div>
+              <h3>4. Controls &amp; Tremors</h3>
+              <p><strong>Click</strong> a component to select, then <strong>Arrow Keys</strong> or <strong>Click</strong> an adjacent glowing tile to shift. On mobile, <strong>Touch &amp; Drag</strong>. Watch out for magnetic ore tremors in Level 2!</p>
+            </div>
+          </div>
+        </div>
+        <div class="panel-actions">
+          <button id="btn-how-back" class="btn btn-primary">BACK TO MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVEL SELECTION -->
+    <section id="screen-levels" class="screen">
+      <div class="panel-card">
+        <h2>SELECT SECTOR</h2>
+        <div class="level-list">
+          <div class="level-card" data-level="0">
+            <div class="level-meta">
+              <span class="level-tag">LEVEL 1 • EASY</span>
+              <h3>Cobalt Mines</h3>
+              <p>Two-node interferometer. Learn to split waves, cancel a destructive ripple, and stabilize the target channel.</p>
+            </div>
+            <div class="level-status">
+              <span id="lvl1-best" class="best-score"></span>
+              <button class="btn btn-primary btn-select-level" data-level="0">LAUNCH</button>
+            </div>
+          </div>
+
+          <div id="level-card-2" class="level-card locked" data-level="1">
+            <div class="level-meta">
+              <span class="level-tag">LEVEL 2 • MEDIUM</span>
+              <h3>Deep Crust Chamber</h3>
+              <p>Multiple interferometer nodes, strict move budget, and periodic magnetic ore tremors that disturb splitter positions.</p>
+            </div>
+            <div class="level-status">
+              <span id="lvl2-best" class="best-score"></span>
+              <button id="btn-level-2" class="btn btn-primary btn-select-level" data-level="1" disabled>LOCKED</button>
+            </div>
+          </div>
+        </div>
+        <div class="panel-actions">
+          <button id="btn-levels-back" class="btn btn-secondary">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAMEPLAY SCREEN -->
+    <section id="screen-game" class="screen">
+      <header class="hud-bar">
+        <div class="hud-left">
+          <div class="hud-level" id="hud-level-name">LEVEL 1 – COBALT MINES</div>
+          <div class="hud-sub" id="hud-ripples">Ripples Cancelled: 0 / 1</div>
+        </div>
+
+        <div class="hud-center">
+          <div class="moves-box" id="moves-box">
+            <span class="moves-label">MOVES LEFT</span>
+            <span class="moves-value" id="hud-moves">5</span>
+          </div>
+          <div class="tremor-box hidden" id="tremor-box">
+            <span class="tremor-label">ORE TREMOR</span>
+            <div class="tremor-track">
+              <div class="tremor-fill" id="tremor-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <button id="btn-restart" class="btn btn-icon" title="Restart (R)">↻ Restart</button>
+          <button id="btn-pause" class="btn btn-icon" title="Pause (ESC)">❚❚ Pause</button>
+        </div>
+      </header>
+
+      <div id="tutorial-banner" class="tutorial-banner hidden">
+        Click a glowing splitter, then use <strong>Arrow Keys</strong> or click an adjacent highlighted tile to move it.
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="game-canvas"></canvas>
+        <div id="toast-msg" class="toast-msg hidden"></div>
+      </div>
+
+      <footer class="controls-hint">
+        <span><strong>Click</strong>: Select / Move</span>
+        <span><strong>Arrows / WASD</strong>: Shift</span>
+        <span><strong>R</strong>: Restart</span>
+        <span><strong>ESC</strong>: Pause</span>
+      </footer>
+    </section>
+
+    <!-- PAUSE OVERLAY -->
+    <div id="overlay-pause" class="overlay hidden">
+      <div class="modal-card">
+        <h2>SYSTEM PAUSED</h2>
+        <p>Interferometer array on standby.</p>
+        <div class="modal-actions">
+          <button id="btn-resume" class="btn btn-primary">RESUME</button>
+          <button id="btn-pause-restart" class="btn btn-secondary">RESTART LEVEL</button>
+          <button id="btn-pause-levels" class="btn btn-secondary">LEVEL SELECT</button>
+          <button id="btn-pause-menu" class="btn btn-secondary">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VICTORY OVERLAY -->
+    <div id="overlay-victory" class="overlay hidden">
+      <div class="modal-card victory">
+        <div class="badge">RESONANCE STABILIZED</div>
+        <h2>PUZZLE COMPLETED</h2>
+        <div class="stats-grid">
+          <div class="stat-item">
+            <span class="stat-label">SCORE</span>
+            <span class="stat-value" id="win-score">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">MOVES USED</span>
+            <span class="stat-value" id="win-moves">0</span>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-next-level" class="btn btn-primary">NEXT LEVEL</button>
+          <button id="btn-win-levels" class="btn btn-secondary">LEVEL SELECT</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME OVER OVERLAY -->
+    <div id="overlay-gameover" class="overlay hidden">
+      <div class="modal-card gameover">
+        <div class="badge danger">CRITICAL INSTABILITY</div>
+        <h2>MOVE BUDGET EXHAUSTED</h2>
+        <p>The interferometer lost coherence before the target channel stabilized.</p>
+        <div class="modal-actions">
+          <button id="btn-retry" class="btn btn-primary">RETRY</button>
+          <button id="btn-over-menu" class="btn btn-secondary">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
