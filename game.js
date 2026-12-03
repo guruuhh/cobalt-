@@ -239,6 +239,7 @@
 
   const hudLevelName = document.getElementById("hud-level-name");
   const hudRipples = document.getElementById("hud-ripples");
+  const hudTargetStatus = document.getElementById("hud-target-status");
   const hudMoves = document.getElementById("hud-moves");
   const movesBox = document.getElementById("moves-box");
   const tremorBox = document.getElementById("tremor-box");
@@ -465,6 +466,18 @@
     movesBox.classList.toggle("low", state.movesLeft <= 1 && !state.ended);
     const totalRipples = state.level.ripples.length;
     hudRipples.textContent = `Ripples Cancelled: ${state.cancelledCount} / ${totalRipples}`;
+
+    const allCancelled = state.cancelledCount === totalRipples;
+    hudTargetStatus.classList.remove("aligned", "locked");
+    if (state.targetReached && allCancelled) {
+      hudTargetStatus.textContent = "CORE: LOCKED";
+      hudTargetStatus.classList.add("locked");
+    } else if (state.targetReached) {
+      hudTargetStatus.textContent = "CORE: CLEAR RIPPLES";
+      hudTargetStatus.classList.add("aligned");
+    } else {
+      hudTargetStatus.textContent = "CORE: UNALIGNED";
+    }
 
     if (state.level.tremorInterval > 0) {
       const pct = Math.max(0, Math.min(100, ((state.level.tremorInterval - state.tremorTimer) / state.level.tremorInterval) * 100));
