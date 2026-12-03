@@ -341,6 +341,14 @@ html, body {
   color: var(--success);
 }
 
+.score-breakdown {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+  margin: -6px 0 18px;
+  line-height: 1.6;
+}
+
 /* Gameplay Screen */
 #screen-game {
   padding: 12px 16px;

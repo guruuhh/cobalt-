@@ -316,6 +316,7 @@
   const winScoreEl = document.getElementById("win-score");
   const winMovesEl = document.getElementById("win-moves");
   const winStarsEl = document.getElementById("win-stars");
+  const winBreakdownEl = document.getElementById("win-breakdown");
   const btnNextLevel = document.getElementById("btn-next-level");
 
   const levelListEl = document.getElementById("level-list");
@@ -810,6 +811,7 @@
       winStarsEl.textContent = "★".repeat(earnedStars) + "☆".repeat(3 - earnedStars);
       winScoreEl.textContent = finalScore;
       winMovesEl.textContent = state.movesUsed;
+      winBreakdownEl.textContent = `Base: +${levelBonus} • Cancellations: +${state.score} • Move Bonus (${state.movesLeft} left): +${moveBonus}`;
 
       if (state.levelIndex + 1 < LEVELS.length) {
         btnNextLevel.textContent = "NEXT LEVEL";
