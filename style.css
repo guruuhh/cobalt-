@@ -478,6 +478,19 @@ html, body {
 
 .tremor-box {
   display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(7, 11, 20, 0.8);
+  border: 1px solid var(--border-cobalt);
+  padding: 6px 12px;
+  border-radius: 8px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.tremor-box.warning {
+  border-color: var(--amber);
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.55);
+}
   flex-direction: column;
   gap: 4px;
   min-width: 110px;

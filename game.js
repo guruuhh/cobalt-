@@ -483,6 +483,7 @@
     if (state.level.tremorInterval > 0) {
       const pct = Math.max(0, Math.min(100, ((state.level.tremorInterval - state.tremorTimer) / state.level.tremorInterval) * 100));
       tremorFill.style.width = `${pct}%`;
+      tremorBox.classList.toggle("warning", state.tremorWarning && !state.ended);
     }
 
     btnUndo.disabled = state.history.length === 0 || state.ended;
@@ -1094,6 +1095,13 @@
       ctx.globalAlpha = 1;
     }
 
+    if (state.tremorWarning && !state.ended) {
+      const warnAlpha = 0.3 + 0.35 * Math.abs(Math.sin(state.animTime * 10));
+      ctx.strokeStyle = `rgba(245, 158, 11, ${warnAlpha})`;
+      ctx.lineWidth = 4;
+      ctx.strokeRect(2, 2, canvas.width - 4, canvas.height - 4);
+    }
+
     ctx.restore();
   }
 
@@ -1115,6 +1123,7 @@
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+
     ctx.restore();
   }
 
@@ -1159,6 +1168,7 @@
       ctx.arc(px, py, Math.max(2, ts * 0.045), 0, Math.PI * 2);
       ctx.fill();
     }
+
     ctx.restore();
   }
 
@@ -1189,6 +1199,7 @@
     ctx.lineTo(ts * 0.14, ts * 0.09);
     ctx.closePath();
     ctx.fill();
+
     ctx.restore();
   }
 
@@ -1209,6 +1220,7 @@
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(isCancelled ? "✓" : "⚡", 0, 1);
+
     ctx.restore();
   }
 
@@ -1239,6 +1251,7 @@
       ctx.arc(0, 0, ts * 0.43, state.animTime * 2, state.animTime * 2 + Math.PI * 1.3);
       ctx.stroke();
     }
+
     ctx.restore();
   }
 
