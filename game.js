@@ -356,7 +356,8 @@
     offsetY: 0,
     // Touch/drag tracking
     dragPieceId: null,
-    dragStartCell: null
+    dragStartCell: null,
+    hoverCell: null
   };
 
   let toastTimeout = null;
@@ -994,10 +995,11 @@
       for (const m of adj) {
         const px = m.x * ts;
         const py = m.y * ts;
-        ctx.fillStyle = `rgba(0, 240, 255, ${pulse * 0.18})`;
+        const isHovered = state.hoverCell && state.hoverCell.x === m.x && state.hoverCell.y === m.y;
+        ctx.fillStyle = `rgba(0, 240, 255, ${(isHovered ? 0.34 : pulse * 0.18)})`;
         ctx.fillRect(px + 3, py + 3, ts - 6, ts - 6);
-        ctx.strokeStyle = `rgba(0, 240, 255, ${pulse})`;
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = `rgba(0, 240, 255, ${isHovered ? 0.95 : pulse})`;
+        ctx.lineWidth = isHovered ? 2.5 : 2;
         ctx.setLineDash([5, 4]);
         ctx.strokeRect(px + 4, py + 4, ts - 8, ts - 8);
         ctx.setLineDash([]);
@@ -1345,6 +1347,30 @@
         movePiece(sel, x, y);
       }
     }
+  });
+
+  canvas.addEventListener("mousemove", (e) => {
+    if (state.paused || state.ended || !state.level) {
+      canvas.style.cursor = "default";
+      state.hoverCell = null;
+      return;
+    }
+    const { x, y } = getGridCoordsFromEvent(e);
+    if (!inBounds(x, y)) {
+      canvas.style.cursor = "default";
+      state.hoverCell = null;
+      return;
+    }
+    state.hoverCell = { x, y };
+    const overPiece = getPieceAt(x, y);
+    const sel = state.pieces.find((p) => p.id === state.selectedId);
+    const isAdjValid = sel && canOccupy(x, y) && Math.abs(sel.x - x) + Math.abs(sel.y - y) === 1;
+    canvas.style.cursor = overPiece || isAdjValid ? "pointer" : "default";
+  });
+
+  canvas.addEventListener("mouseleave", () => {
+    state.hoverCell = null;
+    canvas.style.cursor = "default";
   });
 
   canvas.addEventListener("mouseup", (e) => {
