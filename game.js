@@ -202,11 +202,12 @@
         return {
           unlockedLevel: typeof parsed.unlockedLevel === "number" ? parsed.unlockedLevel : 0,
           bestScores: parsed.bestScores || {},
+          bestStars: parsed.bestStars || {},
           muted: Boolean(parsed.muted)
         };
       }
     } catch (_) {}
-    return { unlockedLevel: 0, bestScores: {}, muted: false };
+    return { unlockedLevel: 0, bestScores: {}, bestStars: {}, muted: false };
   }
 
   function writeSave(data) {
@@ -313,6 +314,7 @@
 
   const winScoreEl = document.getElementById("win-score");
   const winMovesEl = document.getElementById("win-moves");
+  const winStarsEl = document.getElementById("win-stars");
   const btnNextLevel = document.getElementById("btn-next-level");
 
   const levelListEl = document.getElementById("level-list");
@@ -397,6 +399,8 @@
       card.dataset.level = idx;
 
       const best = saveData.bestScores[idx];
+      const stars = saveData.bestStars[idx] || 0;
+      const starText = stars > 0 ? "★".repeat(stars) + "☆".repeat(3 - stars) : "";
       card.innerHTML = `
         <div class="level-meta">
           <span class="level-tag">LEVEL ${idx + 1} • ${lvl.difficulty}</span>
@@ -404,6 +408,7 @@
           <p>${lvl.description}</p>
         </div>
         <div class="level-status">
+          ${starText ? `<span class="level-stars">${starText}</span>` : ""}
           <span class="best-score">${best ? `BEST: ${best}` : ""}</span>
           <button class="btn btn-primary btn-select-level" data-level="${idx}" ${unlocked ? "" : "disabled"}>${unlocked ? "LAUNCH" : "LOCKED"}</button>
         </div>
@@ -772,6 +777,7 @@
       const moveBonus = state.movesLeft * 150;
       const levelBonus = (state.levelIndex + 1) * 500;
       const finalScore = state.score + moveBonus + levelBonus;
+      const earnedStars = state.movesLeft >= 4 ? 3 : state.movesLeft >= 2 ? 2 : 1;
 
       // Save progress
       if (saveData.unlockedLevel <= state.levelIndex && state.levelIndex + 1 < LEVELS.length) {
@@ -781,8 +787,13 @@
       if (finalScore > prevBest) {
         saveData.bestScores[state.levelIndex] = finalScore;
       }
+      const prevStars = saveData.bestStars[state.levelIndex] || 0;
+      if (earnedStars > prevStars) {
+        saveData.bestStars[state.levelIndex] = earnedStars;
+      }
       writeSave(saveData);
 
+      winStarsEl.textContent = "★".repeat(earnedStars) + "☆".repeat(3 - earnedStars);
       winScoreEl.textContent = finalScore;
       winMovesEl.textContent = state.movesUsed;
 

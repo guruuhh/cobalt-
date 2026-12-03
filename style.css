@@ -321,6 +321,20 @@ html, body {
   flex-shrink: 0;
 }
 
+.win-stars {
+  font-size: 28px;
+  letter-spacing: 6px;
+  color: var(--amber);
+  margin: 8px 0 14px;
+  text-shadow: 0 0 12px rgba(245, 158, 11, 0.55);
+}
+
+.level-stars {
+  font-size: 13px;
+  letter-spacing: 2px;
+  color: var(--amber);
+}
+
 .best-score {
   font-family: var(--font-mono);
   font-size: 11px;
