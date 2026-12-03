@@ -27,6 +27,8 @@
       id: 0,
       name: "LEVEL 1 – COBALT MINES",
       shortName: "Cobalt Mines",
+      difficulty: "EASY",
+      description: "Two-node interferometer. Learn to split waves, cancel a destructive ripple, and stabilize the target channel.",
       cols: 8,
       rows: 6,
       moves: 5,
@@ -52,6 +54,8 @@
       id: 1,
       name: "LEVEL 2 – DEEP CRUST CHAMBER",
       shortName: "Deep Crust Chamber",
+      difficulty: "MEDIUM",
+      description: "Multiple interferometer nodes, strict move budget, and periodic magnetic ore tremors that disturb splitter positions.",
       cols: 9,
       rows: 7,
       moves: 6,
@@ -79,6 +83,41 @@
         { id: "p5", type: "MIRROR_NW", x: 4, y: 2 },
         { id: "p6", type: "MIRROR_NW", x: 6, y: 2 },
         { id: "p7", type: "MIRROR_NE", x: 6, y: 4 }
+      ]
+    },
+    {
+      id: 2,
+      name: "LEVEL 3 – RESONANCE VAULT",
+      shortName: "Resonance Vault",
+      difficulty: "HARD",
+      description: "Three-way interference vault. Route dual vertical and horizontal branches to neutralize three opposing ripples.",
+      cols: 10,
+      rows: 7,
+      moves: 5,
+      tremorInterval: 15.0,
+      tutorial: false,
+      map: [
+        "###R#O####",
+        "#........#",
+        "#........R",
+        "S.......CT",
+        "#........R",
+        "#........#",
+        "##########"
+      ],
+      sources: [{ x: 0, y: 3, dir: DIR.E, phase: 1 }],
+      ripples: [
+        { id: "r1", x: 3, y: 0, dir: DIR.S, phase: 1 },
+        { id: "r2", x: 9, y: 2, dir: DIR.W, phase: 1 },
+        { id: "r3", x: 9, y: 4, dir: DIR.W, phase: 1 }
+      ],
+      pieces: [
+        { id: "p1", type: "SPLITTER", x: 2, y: 2 },
+        { id: "p2", type: "MIRROR_NE", x: 2, y: 1 },
+        { id: "p3", type: "SPLITTER", x: 3, y: 2 },
+        { id: "p4", type: "MIRROR_NW", x: 5, y: 1 },
+        { id: "p5", type: "MIRROR_NW", x: 6, y: 2 },
+        { id: "p6", type: "MIRROR_NW", x: 1, y: 4 }
       ]
     }
   ];
@@ -207,10 +246,7 @@
   const winMovesEl = document.getElementById("win-moves");
   const btnNextLevel = document.getElementById("btn-next-level");
 
-  const levelCard2 = document.getElementById("level-card-2");
-  const btnLevel2 = document.getElementById("btn-level-2");
-  const lvl1Best = document.getElementById("lvl1-best");
-  const lvl2Best = document.getElementById("lvl2-best");
+  const levelListEl = document.getElementById("level-list");
 
   // =========================================================================
   // GAME STATE
@@ -284,19 +320,35 @@
   }
 
   function refreshLevelSelectUI() {
-    const unlocked2 = saveData.unlockedLevel >= 1;
-    if (unlocked2) {
-      levelCard2.classList.remove("locked");
-      btnLevel2.disabled = false;
-      btnLevel2.textContent = "LAUNCH";
-    } else {
-      levelCard2.classList.add("locked");
-      btnLevel2.disabled = true;
-      btnLevel2.textContent = "LOCKED";
-    }
+    levelListEl.innerHTML = "";
+    LEVELS.forEach((lvl, idx) => {
+      const unlocked = idx <= saveData.unlockedLevel;
+      const card = document.createElement("div");
+      card.className = `level-card${unlocked ? "" : " locked"}`;
+      card.dataset.level = idx;
 
-    lvl1Best.textContent = saveData.bestScores[0] ? `BEST: ${saveData.bestScores[0]}` : "";
-    lvl2Best.textContent = saveData.bestScores[1] ? `BEST: ${saveData.bestScores[1]}` : "";
+      const best = saveData.bestScores[idx];
+      card.innerHTML = `
+        <div class="level-meta">
+          <span class="level-tag">LEVEL ${idx + 1} • ${lvl.difficulty}</span>
+          <h3>${lvl.shortName}</h3>
+          <p>${lvl.description}</p>
+        </div>
+        <div class="level-status">
+          <span class="best-score">${best ? `BEST: ${best}` : ""}</span>
+          <button class="btn btn-primary btn-select-level" data-level="${idx}" ${unlocked ? "" : "disabled"}>${unlocked ? "LAUNCH" : "LOCKED"}</button>
+        </div>
+      `;
+
+      const btn = card.querySelector(".btn-select-level");
+      btn.addEventListener("click", () => {
+        if (idx <= saveData.unlockedLevel) {
+          startLevel(idx);
+        }
+      });
+
+      levelListEl.appendChild(card);
+    });
   }
 
   // =========================================================================
@@ -1305,15 +1357,6 @@
   document.getElementById("btn-how").addEventListener("click", () => showScreen("how"));
   document.getElementById("btn-how-back").addEventListener("click", () => showScreen("menu"));
   document.getElementById("btn-levels-back").addEventListener("click", () => showScreen("menu"));
-
-  document.querySelectorAll(".btn-select-level").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const idx = parseInt(btn.dataset.level, 10);
-      if (idx <= saveData.unlockedLevel) {
-        startLevel(idx);
-      }
-    });
-  });
 
   document.getElementById("btn-mute").addEventListener("click", () => {
     saveData.muted = !saveData.muted;
