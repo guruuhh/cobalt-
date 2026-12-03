@@ -203,11 +203,12 @@
           unlockedLevel: typeof parsed.unlockedLevel === "number" ? parsed.unlockedLevel : 0,
           bestScores: parsed.bestScores || {},
           bestStars: parsed.bestStars || {},
-          muted: Boolean(parsed.muted)
+          muted: Boolean(parsed.muted),
+          unlockAll: Boolean(parsed.unlockAll)
         };
       }
     } catch (_) {}
-    return { unlockedLevel: 0, bestScores: {}, bestStars: {}, muted: false };
+    return { unlockedLevel: 0, bestScores: {}, bestStars: {}, muted: false, unlockAll: false };
   }
 
   function writeSave(data) {
@@ -396,8 +397,12 @@
 
   function refreshLevelSelectUI() {
     levelListEl.innerHTML = "";
+    const btnUnlockAll = document.getElementById("btn-unlock-all");
+    if (btnUnlockAll) {
+      btnUnlockAll.textContent = saveData.unlockAll ? "PRACTICE: ON" : "PRACTICE: OFF";
+    }
     LEVELS.forEach((lvl, idx) => {
-      const unlocked = idx <= saveData.unlockedLevel;
+      const unlocked = saveData.unlockAll || idx <= saveData.unlockedLevel;
       const card = document.createElement("div");
       card.className = `level-card${unlocked ? "" : " locked"}`;
       card.dataset.level = idx;
@@ -420,7 +425,7 @@
 
       const btn = card.querySelector(".btn-select-level");
       btn.addEventListener("click", () => {
-        if (idx <= saveData.unlockedLevel) {
+        if (saveData.unlockAll || idx <= saveData.unlockedLevel) {
           startLevel(idx);
         }
       });
@@ -1570,6 +1575,12 @@
   document.getElementById("btn-how").addEventListener("click", () => showScreen("how"));
   document.getElementById("btn-how-back").addEventListener("click", () => showScreen("menu"));
   document.getElementById("btn-levels-back").addEventListener("click", () => showScreen("menu"));
+
+  document.getElementById("btn-unlock-all").addEventListener("click", () => {
+    saveData.unlockAll = !saveData.unlockAll;
+    writeSave(saveData);
+    refreshLevelSelectUI();
+  });
 
   const btnResetSave = document.getElementById("btn-reset-save");
   let resetConfirmTimer = null;
