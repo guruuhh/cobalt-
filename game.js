@@ -347,6 +347,7 @@
     // Visual effects
     particles: [],
     bursts: [],
+    ambientMotes: [],
     shakeTime: 0,
     tremorTimer: 0,
     tremorWarning: false,
@@ -449,6 +450,14 @@
     state.targetReached = false;
     state.particles = [];
     state.bursts = [];
+    state.ambientMotes = Array.from({ length: 24 }, () => ({
+      x: Math.random() * lvl.cols,
+      y: Math.random() * lvl.rows,
+      vx: (Math.random() - 0.5) * 0.18,
+      vy: -0.06 - Math.random() * 0.14,
+      r: 1 + Math.random() * 1.4,
+      alpha: 0.12 + Math.random() * 0.25
+    }));
     state.shakeTime = 0;
     state.tremorTimer = lvl.tremorInterval;
     state.tremorWarning = false;
@@ -1093,6 +1102,17 @@
       ctx.arc(cx, cy, pt.size, 0, Math.PI * 2);
       ctx.fill();
       ctx.globalAlpha = 1;
+    }
+
+    for (const m of state.ambientMotes) {
+      if (!state.paused && !state.ended) {
+        m.x = (m.x + m.vx * dt + cols) % cols;
+        m.y = (m.y + m.vy * dt + rows) % rows;
+      }
+      ctx.fillStyle = `rgba(56, 189, 248, ${m.alpha})`;
+      ctx.beginPath();
+      ctx.arc(m.x * ts, m.y * ts, m.r, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     if (state.tremorWarning && !state.ended) {
