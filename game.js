@@ -93,11 +93,12 @@
         const parsed = JSON.parse(raw);
         return {
           unlockedLevel: typeof parsed.unlockedLevel === "number" ? parsed.unlockedLevel : 0,
-          bestScores: parsed.bestScores || {}
+          bestScores: parsed.bestScores || {},
+          muted: Boolean(parsed.muted)
         };
       }
     } catch (_) {}
-    return { unlockedLevel: 0, bestScores: {} };
+    return { unlockedLevel: 0, bestScores: {}, muted: false };
   }
 
   function writeSave(data) {
@@ -135,6 +136,71 @@
   const tremorFill = document.getElementById("tremor-fill");
   const tutorialBanner = document.getElementById("tutorial-banner");
   const toastMsg = document.getElementById("toast-msg");
+  const btnMute = document.getElementById("btn-mute");
+
+  // =========================================================================
+  // WEB AUDIO SYNTHESIZER
+  // =========================================================================
+  const SoundFX = (() => {
+    let audioCtx = null;
+
+    function ensureCtx() {
+      if (saveData.muted) return null;
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = "sine", volume = 0.08, delay = 0) {
+      const ac = ensureCtx();
+      if (!ac) return;
+      const now = ac.currentTime + delay;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    return {
+      select: () => playTone(520, 0.06, "triangle", 0.05),
+      move: () => playTone(320, 0.09, "sine", 0.07),
+      cancel: () => {
+        playTone(587.33, 0.14, "triangle", 0.08, 0);
+        playTone(880, 0.22, "sine", 0.09, 0.06);
+      },
+      tremor: () => {
+        playTone(95, 0.28, "sawtooth", 0.07, 0);
+        playTone(72, 0.32, "triangle", 0.06, 0.08);
+      },
+      victory: () => {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          playTone(f, 0.28, "triangle", 0.08, idx * 0.08);
+        });
+      },
+      gameover: () => {
+        playTone(260, 0.22, "sawtooth", 0.07, 0);
+        playTone(196, 0.35, "sawtooth", 0.07, 0.16);
+      }
+    };
+  })();
+
+  function updateMuteButton() {
+    btnMute.textContent = saveData.muted ? "🔇 Muted" : "🔊 Sound";
+  }
+  updateMuteButton();
 
   const winScoreEl = document.getElementById("win-score");
   const winMovesEl = document.getElementById("win-moves");
@@ -496,6 +562,7 @@
           flashMoveRefund();
           showToast("EXACT CANCELLATION! +1 MOVE REFUNDED");
           spawnCancellationBurst(c.x, c.y);
+          SoundFX.cancel();
         } else {
           spawnCancellationBurst(c.x, c.y, 10);
         }
@@ -538,6 +605,7 @@
     state.movesUsed += 1;
 
     spawnMoveParticles(targetX, targetY);
+    SoundFX.move();
     recomputeWaves(true);
     updateHUD();
     checkEndConditions();
@@ -581,7 +649,10 @@
       }
 
       setTimeout(() => {
-        if (state.ended) overlays.victory.classList.remove("hidden");
+        if (state.ended) {
+          SoundFX.victory();
+          overlays.victory.classList.remove("hidden");
+        }
       }, 450);
       return;
     }
@@ -589,7 +660,10 @@
     if (state.movesLeft <= 0) {
       state.ended = true;
       setTimeout(() => {
-        if (state.ended) overlays.gameover.classList.remove("hidden");
+        if (state.ended) {
+          SoundFX.gameover();
+          overlays.gameover.classList.remove("hidden");
+        }
       }, 300);
     }
   }
@@ -610,6 +684,7 @@
     chosen.x = dest.x;
     chosen.y = dest.y;
     spawnTremorParticles(dest.x, dest.y);
+    SoundFX.tremor();
     showToast("MAGNETIC ORE TREMOR! SPLITTER SHIFTED", 2000);
 
     recomputeWaves(true);
@@ -1197,6 +1272,12 @@
         startLevel(idx);
       }
     });
+  });
+
+  document.getElementById("btn-mute").addEventListener("click", () => {
+    saveData.muted = !saveData.muted;
+    writeSave(saveData);
+    updateMuteButton();
   });
 
   document.getElementById("btn-restart").addEventListener("click", () => {
