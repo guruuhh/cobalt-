@@ -868,7 +868,20 @@
 
     const chosen = candidates[Math.floor(Math.random() * candidates.length)];
     const adj = getAdjacentMoves(chosen);
-    const dest = adj[Math.floor(Math.random() * adj.length)];
+    // Prefer destination tiles that still leave room to maneuver
+    const safeAdj = adj.filter((m) => {
+      let openNeighbors = 0;
+      for (let d = 0; d < 4; d++) {
+        const nx = m.x + DX[d];
+        const ny = m.y + DY[d];
+        if (inBounds(nx, ny) && state.grid[ny][nx] === "." && (!getPieceAt(nx, ny) || (nx === chosen.x && ny === chosen.y))) {
+          openNeighbors++;
+        }
+      }
+      return openNeighbors >= 2;
+    });
+    const pool = safeAdj.length > 0 ? safeAdj : adj;
+    const dest = pool[Math.floor(Math.random() * pool.length)];
 
     chosen.x = dest.x;
     chosen.y = dest.y;
@@ -939,6 +952,7 @@
   function resizeCanvas() {
     if (!state.level) return;
     const wrap = canvas.parentElement;
+    if (!wrap || wrap.clientWidth <= 0 || wrap.clientHeight <= 0) return;
     const maxW = wrap.clientWidth - 8;
     const maxH = wrap.clientHeight - 8;
     const tile = Math.floor(Math.min(maxW / state.level.cols, maxH / state.level.rows));
