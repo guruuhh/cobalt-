@@ -1131,6 +1131,16 @@
       ctx.lineTo(p2.cx, p2.cy);
       ctx.stroke();
       ctx.setLineDash([]);
+
+      // Traveling photon packet along segment
+      const t = (state.animTime * 1.6) % 1;
+      const px = p1.cx + (p2.cx - p1.cx) * t;
+      const py = p1.cy + (p2.cy - p1.cy) * t;
+      ctx.globalAlpha = 0.9;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(px, py, Math.max(2, ts * 0.045), 0, Math.PI * 2);
+      ctx.fill();
     }
     ctx.restore();
   }
@@ -1204,6 +1214,14 @@
     ctx.beginPath();
     ctx.arc(0, 0, ts * 0.15, 0, Math.PI * 2);
     ctx.fill();
+
+    if (active) {
+      ctx.strokeStyle = "rgba(110, 231, 183, 0.7)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, ts * 0.43, state.animTime * 2, state.animTime * 2 + Math.PI * 1.3);
+      ctx.stroke();
+    }
     ctx.restore();
   }
 
