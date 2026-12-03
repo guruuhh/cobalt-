@@ -1027,9 +1027,9 @@
     }
 
     // 5. Draw Movable Wave-Splitters & Mirrors
-    for (const p of state.pieces) {
-      drawPiece(p, p.id === state.selectedId, ts);
-    }
+    state.pieces.forEach((p, idx) => {
+      drawPiece(p, p.id === state.selectedId, ts, idx + 1);
+    });
 
     // 6. Draw Cancellation Glow Bursts & Particles
     for (const c of state.cancellations) {
@@ -1227,7 +1227,7 @@
     ctx.restore();
   }
 
-  function drawPiece(piece, isSelected, ts) {
+  function drawPiece(piece, isSelected, ts, indexNum) {
     const { cx, cy } = cellCenter(piece.x, piece.y);
     ctx.save();
     ctx.translate(cx, cy);
@@ -1280,6 +1280,14 @@
       ctx.moveTo(-r, -r);
       ctx.lineTo(r, r);
       ctx.stroke();
+    }
+
+    if (indexNum) {
+      ctx.fillStyle = isSelected ? "#00f0ff" : "rgba(148, 163, 184, 0.75)";
+      ctx.font = `bold ${Math.max(9, Math.floor(ts * 0.16))}px monospace`;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      ctx.fillText(String(indexNum), -size / 2 + 4, -size / 2 + 3);
     }
 
     ctx.restore();
@@ -1446,6 +1454,16 @@
       if (state.pieces.length > 0) {
         const idx = state.pieces.findIndex((p) => p.id === state.selectedId);
         state.selectedId = state.pieces[(idx + 1) % state.pieces.length].id;
+        SoundFX.select();
+      }
+      return;
+    }
+
+    if (/^[1-9]$/.test(e.key)) {
+      const idx = parseInt(e.key, 10) - 1;
+      if (idx < state.pieces.length) {
+        state.selectedId = state.pieces[idx].id;
+        SoundFX.select();
       }
       return;
     }
