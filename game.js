@@ -119,6 +119,75 @@
         { id: "p5", type: "MIRROR_NW", x: 6, y: 2 },
         { id: "p6", type: "MIRROR_NW", x: 1, y: 4 }
       ]
+    },
+    {
+      id: 3,
+      name: "LEVEL 4 – PHASE CORRIDOR",
+      shortName: "Phase Corridor",
+      difficulty: "HARD",
+      description: "Route energy around magnetic ore blocks to feed the vertical target channel while cancelling twin ripples.",
+      cols: 10,
+      rows: 7,
+      moves: 6,
+      tremorInterval: 14.0,
+      tutorial: false,
+      map: [
+        "######T###",
+        "#..O..C..#",
+        "#........R",
+        "S.....O..#",
+        "#........R",
+        "#..O.....#",
+        "##########"
+      ],
+      sources: [{ x: 0, y: 3, dir: DIR.E, phase: 1 }],
+      ripples: [
+        { id: "r1", x: 9, y: 2, dir: DIR.W, phase: 1 },
+        { id: "r2", x: 9, y: 4, dir: DIR.W, phase: 1 }
+      ],
+      pieces: [
+        { id: "p1", type: "SPLITTER", x: 2, y: 2 },
+        { id: "p2", type: "MIRROR_NE", x: 1, y: 1 },
+        { id: "p3", type: "SPLITTER", x: 4, y: 1 },
+        { id: "p4", type: "MIRROR_NW", x: 5, y: 3 },
+        { id: "p5", type: "SPLITTER", x: 7, y: 2 },
+        { id: "p6", type: "MIRROR_NW", x: 1, y: 4 }
+      ]
+    },
+    {
+      id: 4,
+      name: "LEVEL 5 – COBALT CORE",
+      shortName: "Cobalt Core",
+      difficulty: "EXPERT",
+      description: "Final deep-crust sector. Rapid ore tremors and three high-energy interference emitters guard the core.",
+      cols: 10,
+      rows: 8,
+      moves: 6,
+      tremorInterval: 11.0,
+      tutorial: false,
+      map: [
+        "###R##R###",
+        "#........#",
+        "#..O...O.#",
+        "S.......CT",
+        "#..O...O.#",
+        "#........R",
+        "#........#",
+        "##########"
+      ],
+      sources: [{ x: 0, y: 3, dir: DIR.E, phase: 1 }],
+      ripples: [
+        { id: "r1", x: 3, y: 0, dir: DIR.S, phase: 1 },
+        { id: "r2", x: 6, y: 0, dir: DIR.S, phase: 1 },
+        { id: "r3", x: 9, y: 5, dir: DIR.W, phase: 1 }
+      ],
+      pieces: [
+        { id: "p1", type: "SPLITTER", x: 2, y: 2 },
+        { id: "p2", type: "MIRROR_NE", x: 1, y: 1 },
+        { id: "p3", type: "SPLITTER", x: 4, y: 1 },
+        { id: "p4", type: "MIRROR_NE", x: 7, y: 1 },
+        { id: "p5", type: "MIRROR_NW", x: 1, y: 5 }
+      ]
     }
   ];
 
