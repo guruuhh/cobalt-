@@ -653,6 +653,9 @@ html, body {
 }
 
 @media (max-width: 640px) {
+  .menu-card, .panel-card, .modal-card {
+    padding: 20px 16px;
+  }
   .level-card {
     flex-direction: column;
     align-items: flex-start;
@@ -665,6 +668,18 @@ html, body {
   }
   .hud-bar {
     padding: 8px 10px;
+    gap: 8px;
+  }
+  .hud-right {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .btn-icon {
+    padding: 7px 10px;
+    font-size: 12px;
   }
   .controls-hint {
     display: none;
