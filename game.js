@@ -437,7 +437,7 @@
     state.levelIndex = index;
     state.level = lvl;
     state.grid = lvl.map.map((row) => row.split(""));
-    state.pieces = lvl.pieces.map((p) => ({ ...p }));
+    state.pieces = lvl.pieces.map((p) => ({ ...p, renderX: p.x, renderY: p.y }));
     state.selectedId = state.pieces.length > 0 ? state.pieces[0].id : null;
     state.movesLeft = lvl.moves;
     state.movesUsed = 0;
@@ -781,7 +781,7 @@
   function undoLastMove() {
     if (state.paused || state.ended || state.history.length === 0) return false;
     const prev = state.history.pop();
-    state.pieces = prev.pieces.map((p) => ({ ...p }));
+    state.pieces = prev.pieces.map((p) => ({ ...p, renderX: p.x, renderY: p.y }));
     state.movesLeft = prev.movesLeft;
     state.movesUsed = prev.movesUsed;
     state.score = prev.score;
@@ -1276,7 +1276,9 @@
   }
 
   function drawPiece(piece, isSelected, ts, indexNum) {
-    const { cx, cy } = cellCenter(piece.x, piece.y);
+    const rx = typeof piece.renderX === "number" ? piece.renderX : piece.x;
+    const ry = typeof piece.renderY === "number" ? piece.renderY : piece.y;
+    const { cx, cy } = cellCenter(rx, ry);
     ctx.save();
     ctx.translate(cx, cy);
 
@@ -1351,6 +1353,13 @@
 
     if (state.activeScreen === "game" && !state.paused && !state.ended) {
       state.animTime += dt;
+      const lerpFactor = Math.min(1, dt * 18);
+      for (const p of state.pieces) {
+        if (typeof p.renderX !== "number") p.renderX = p.x;
+        if (typeof p.renderY !== "number") p.renderY = p.y;
+        p.renderX += (p.x - p.renderX) * lerpFactor;
+        p.renderY += (p.y - p.renderY) * lerpFactor;
+      }
       if (state.shakeTime > 0) {
         state.shakeTime = Math.max(0, state.shakeTime - dt);
       }
