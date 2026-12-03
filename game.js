@@ -335,6 +335,7 @@
 
   function updateHUD() {
     hudMoves.textContent = state.movesLeft;
+    movesBox.classList.toggle("low", state.movesLeft <= 1 && !state.ended);
     const totalRipples = state.level.ripples.length;
     hudRipples.textContent = `Ripples Cancelled: ${state.cancelledCount} / ${totalRipples}`;
 

@@ -382,6 +382,21 @@ html, body {
   transform: scale(1.08);
 }
 
+.moves-box.low {
+  border-color: var(--ripple);
+  box-shadow: 0 0 14px rgba(244, 63, 94, 0.45);
+  animation: lowPulse 1.1s ease-in-out infinite;
+}
+
+.moves-box.low .moves-value {
+  color: #fda4af;
+}
+
+@keyframes lowPulse {
+  0%, 100% { box-shadow: 0 0 8px rgba(244, 63, 94, 0.35); }
+  50% { box-shadow: 0 0 18px rgba(244, 63, 94, 0.75); }
+}
+
 .moves-label {
   font-size: 11px;
   font-weight: 700;
