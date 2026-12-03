@@ -137,6 +137,7 @@
   const tutorialBanner = document.getElementById("tutorial-banner");
   const toastMsg = document.getElementById("toast-msg");
   const btnMute = document.getElementById("btn-mute");
+  const btnUndo = document.getElementById("btn-undo");
 
   // =========================================================================
   // WEB AUDIO SYNTHESIZER
@@ -227,6 +228,7 @@
     paused: false,
     ended: false,
     refundedRipples: new Set(),
+    history: [],
     cancelledCount: 0,
     targetReached: false,
     // Wave simulation results
@@ -313,6 +315,7 @@
     state.paused = false;
     state.ended = false;
     state.refundedRipples = new Set();
+    state.history = [];
     state.cancelledCount = 0;
     state.targetReached = false;
     state.particles = [];
@@ -339,6 +342,8 @@
       const pct = Math.max(0, Math.min(100, ((state.level.tremorInterval - state.tremorTimer) / state.level.tremorInterval) * 100));
       tremorFill.style.width = `${pct}%`;
     }
+
+    btnUndo.disabled = state.history.length === 0 || state.ended;
   }
 
   function flashMoveRefund() {
@@ -599,6 +604,15 @@
     const dist = Math.abs(piece.x - targetX) + Math.abs(piece.y - targetY);
     if (dist !== 1) return false;
 
+    state.history.push({
+      pieces: state.pieces.map((p) => ({ ...p })),
+      movesLeft: state.movesLeft,
+      movesUsed: state.movesUsed,
+      score: state.score,
+      refundedRipples: Array.from(state.refundedRipples),
+      selectedId: state.selectedId
+    });
+
     piece.x = targetX;
     piece.y = targetY;
     state.movesLeft -= 1;
@@ -609,6 +623,22 @@
     recomputeWaves(true);
     updateHUD();
     checkEndConditions();
+    return true;
+  }
+
+  function undoLastMove() {
+    if (state.paused || state.ended || state.history.length === 0) return false;
+    const prev = state.history.pop();
+    state.pieces = prev.pieces.map((p) => ({ ...p }));
+    state.movesLeft = prev.movesLeft;
+    state.movesUsed = prev.movesUsed;
+    state.score = prev.score;
+    state.refundedRipples = new Set(prev.refundedRipples);
+    state.selectedId = prev.selectedId;
+    SoundFX.select();
+    recomputeWaves(false);
+    updateHUD();
+    showToast("MOVE UNDONE", 1100);
     return true;
   }
 
@@ -1222,6 +1252,16 @@
       startLevel(state.levelIndex);
       return;
     }
+    if (e.key === "z" || e.key === "Z") {
+      undoLastMove();
+      return;
+    }
+    if (e.key === "m" || e.key === "M") {
+      saveData.muted = !saveData.muted;
+      writeSave(saveData);
+      updateMuteButton();
+      return;
+    }
     if (state.paused || state.ended) return;
 
     if (e.key === "Tab") {
@@ -1279,6 +1319,8 @@
     writeSave(saveData);
     updateMuteButton();
   });
+
+  document.getElementById("btn-undo").addEventListener("click", undoLastMove);
 
   document.getElementById("btn-restart").addEventListener("click", () => {
     hideAllOverlays();
